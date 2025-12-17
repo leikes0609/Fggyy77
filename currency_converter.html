@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>貨幣匯率轉換器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a56 0%, #ff6b6b 50%, #feca57 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ff6b6b;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .converter-box {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffb347;
+            border-radius: 10px;
+            font-size: 18px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #ff6b6b;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffb347;
+            border-radius: 10px;
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            border-color: #ff6b6b;
+        }
+
+        .swap-button {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .swap-button button {
+            background: linear-gradient(135deg, #ff9a56, #ff6b6b);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .swap-button button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .swap-button button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #d63031;
+            margin-bottom: 5px;
+        }
+
+        .result-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .rate-info {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 貨幣匯率轉換器</h1>
+        
+        <div class="converter-box">
+            <label>從</label>
+            <div class="input-group">
+                <input type="number" id="fromAmount" value="100" min="0" step="0.01">
+                <select id="fromCurrency">
+                    <option value="USD">美金 (USD)</option>
+                    <option value="TWD" selected>台幣 (TWD)</option>
+                    <option value="EUR">歐元 (EUR)</option>
+                    <option value="JPY">日幣 (JPY)</option>
+                    <option value="GBP">英鎊 (GBP)</option>
+                    <option value="CNY">人民幣 (CNY)</option>
+                    <option value="KRW">韓元 (KRW)</option>
+                    <option value="HKD">港幣 (HKD)</option>
+                    <option value="AUD">澳幣 (AUD)</option>
+                    <option value="SGD">新加坡幣 (SGD)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="swap-button">
+            <button onclick="swapCurrencies()">⇅</button>
+        </div>
+
+        <div class="converter-box">
+            <label>到</label>
+            <div class="input-group">
+                <input type="number" id="toAmount" readonly>
+                <select id="toCurrency">
+                    <option value="USD" selected>美金 (USD)</option>
+                    <option value="TWD">台幣 (TWD)</option>
+                    <option value="EUR">歐元 (EUR)</option>
+                    <option value="JPY">日幣 (JPY)</option>
+                    <option value="GBP">英鎊 (GBP)</option>
+                    <option value="CNY">人民幣 (CNY)</option>
+                    <option value="KRW">韓元 (KRW)</option>
+                    <option value="HKD">港幣 (HKD)</option>
+                    <option value="AUD">澳幣 (AUD)</option>
+                    <option value="SGD">新加坡幣 (SGD)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="result">
+            <div class="result-amount" id="resultAmount">0.00</div>
+            <div class="result-text" id="resultText">請輸入金額進行轉換</div>
+        </div>
+
+        <div class="rate-info" id="rateInfo">匯率資料僅供參考</div>
+    </div>
+
+    <script>
+        // 基準匯率 (以美金 USD 為基準)
+        const exchangeRates = {
+            USD: 1,
+            TWD: 31.5,
+            EUR: 0.92,
+            JPY: 149.5,
+            GBP: 0.79,
+            CNY: 7.24,
+            KRW: 1380,
+            HKD: 7.82,
+            AUD: 1.54,
+            SGD: 1.34
+        };
+
+        function convertCurrency() {
+            const fromAmount = parseFloat(document.getElementById('fromAmount').value);
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+
+            if (isNaN(fromAmount) || fromAmount < 0) {
+                document.getElementById('toAmount').value = '';
+                document.getElementById('resultAmount').textContent = '0.00';
+                document.getElementById('resultText').textContent = '請輸入有效金額';
+                return;
+            }
+
+            // 轉換為美金，再轉換為目標貨幣
+            const amountInUSD = fromAmount / exchangeRates[fromCurrency];
+            const convertedAmount = amountInUSD * exchangeRates[toCurrency];
+
+            document.getElementById('toAmount').value = convertedAmount.toFixed(2);
+            document.getElementById('resultAmount').textContent = convertedAmount.toFixed(2);
+            document.getElementById('resultText').textContent = `${fromAmount} ${fromCurrency} = ${convertedAmount.toFixed(2)} ${toCurrency}`;
+
+            // 顯示匯率
+            const rate = (exchangeRates[toCurrency] / exchangeRates[fromCurrency]).toFixed(4);
+            document.getElementById('rateInfo').textContent = `匯率: 1 ${fromCurrency} = ${rate} ${toCurrency}`;
+        }
+
+        function swapCurrencies() {
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            
+            document.getElementById('fromCurrency').value = toCurrency;
+            document.getElementById('toCurrency').value = fromCurrency;
+            
+            convertCurrency();
+        }
+
+        // 監聽輸入和選擇變化
+        document.getElementById('fromAmount').addEventListener('input', convertCurrency);
+        document.getElementById('fromCurrency').addEventListener('change', convertCurrency);
+        document.getElementById('toCurrency').addEventListener('change', convertCurrency);
+
+        // 初始轉換
+        convertCurrency();
+    </script>
+</body>
+</html>
